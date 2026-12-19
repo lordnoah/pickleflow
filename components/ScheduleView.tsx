@@ -35,14 +35,13 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const [t2p1, setT2p1] = React.useState<number>(0);
   const [t2p2, setT2p2] = React.useState<number>(0);
 
-  React.useEffect(() => {
-    if (editingMatch) {
-      setT1p1(editingMatch.match.team1[0]?.id || 0);
-      setT1p2(editingMatch.match.team1[1]?.id || 0);
-      setT2p1(editingMatch.match.team2[0]?.id || 0);
-      setT2p2(editingMatch.match.team2[1]?.id || 0);
-    }
-  }, [editingMatch]);
+  const openEditMatch = (roundIdx: number, match: Match) => {
+    setEditingMatch({ roundIdx, match });
+    setT1p1(match.team1[0]?.id || 0);
+    setT1p2(match.team1[1]?.id || 0);
+    setT2p1(match.team2[0]?.id || 0);
+    setT2p2(match.team2[1]?.id || 0);
+  };
 
   const sortedPlayers = React.useMemo(() => {
     return [...players].sort((a, b) => a.name.localeCompare(b.name));
@@ -124,7 +123,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                       <span className="flex items-center gap-1">
                         Court {m.court}
                         <button
-                          onClick={() => setEditingMatch({ roundIdx: rIdx, match: m })}
+                          onClick={() => openEditMatch(rIdx, m)}
                           className="text-slate-400 hover:text-lime-600 p-0.5 rounded transition-colors cursor-pointer"
                           title="Edit players in this match"
                         >
@@ -194,7 +193,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
               <Pencil size={24} /> Edit Match
             </h3>
             <p className="text-slate-400 text-xs font-black uppercase tracking-widest mb-6">
-              Round {editingMatch.match.id.split('-')[0].slice(1) * 1 + 1} • Court {editingMatch.match.court}
+              Round {Number(editingMatch.match.id.split('-')[0].slice(1)) + 1} • Court{' '}
+              {editingMatch.match.court}
             </p>
 
             <div className="space-y-6">
